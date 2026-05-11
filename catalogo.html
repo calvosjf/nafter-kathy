@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catálogo · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb" id="breadcrumb">
+        <a href="index.html">Inicio</a> · <b id="bc-title">Catálogo</b>
+      </div>
+
+      <div style="padding: 28px 0 8px;">
+        <h1 style="font-family:'Playfair Display'; font-weight: 500; font-size: 38px; color: var(--brown);" id="plp-title">Catálogo</h1>
+        <p class="muted" style="margin-top: 4px;" id="plp-sub">Encontrá tu regalo perfecto entre nuestras categorías.</p>
+      </div>
+
+      <div class="plp-layout">
+        <aside class="plp-filters">
+          <h4>Filtros</h4>
+
+          <div class="filter-group">
+            <div class="group-title">Rango de precio</div>
+            <div style="display:flex; gap: 8px; margin-bottom: 8px;">
+              <input type="number" class="input" id="min-price" placeholder="Mín" value="50" style="font-size: 12px;" />
+              <input type="number" class="input" id="max-price" placeholder="Máx" value="300" style="font-size: 12px;" />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="group-title">Ocasión</div>
+            <div id="occasion-filters">
+              <label class="opt"><span class="checkbox" data-occ="cumpleanos"></span>Cumpleaños <span class="ct"></span></label>
+              <label class="opt"><span class="checkbox" data-occ="aniversario"></span>Aniversario <span class="ct"></span></label>
+              <label class="opt"><span class="checkbox" data-occ="san-valentin"></span>San Valentín <span class="ct"></span></label>
+              <label class="opt"><span class="checkbox" data-occ="fechas-especiales"></span>Fechas especiales <span class="ct"></span></label>
+              <label class="opt"><span class="checkbox" data-occ="corporativo"></span>Corporativo <span class="ct"></span></label>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="group-title">Personalización</div>
+            <label class="opt"><span class="checkbox" id="personalizable-only"></span>Personalizables</label>
+          </div>
+
+          <button class="btn outline block" id="clear-filters">Limpiar filtros</button>
+        </aside>
+
+        <div>
+          <div class="plp-mobile-bar" id="mobile-cat-pills"></div>
+
+          <div class="plp-bar">
+            <div class="count">Mostrando <b id="results-count">0</b> productos</div>
+            <div class="sort" id="sort-toggle">
+              <span id="sort-label">Más populares</span> ▾
+            </div>
+          </div>
+
+          <div class="product-grid" id="product-grid"></div>
+
+          <div class="cart-empty hidden" id="empty-state">
+            <div class="ico">🔎</div>
+            <h3>Sin resultados</h3>
+            <p>Probá quitar algún filtro para ver más opciones.</p>
+            <button class="btn outline" id="reset-from-empty">Limpiar filtros</button>
+          </div>
+
+          <div class="pagination" id="pagination">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('catalogo');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+
+      const cat = NafterApp.getQueryParam('cat');
+      const q = NafterApp.getQueryParam('q');
+      const state = {
+        cat: cat || null,
+        q: q || '',
+        occ: new Set(),
+        personalizable: false,
+        minPrice: 0,
+        maxPrice: 9999,
+        sort: 'popular',
+      };
+
+      // breadcrumb + title
+      const catData = window.NAFTER_CATEGORIES.find(c => c.id === cat);
+      if (catData) {
+        document.getElementById('plp-title').textContent = catData.label;
+        document.getElementById('bc-title').textContent = catData.label;
+      } else if (q) {
+        document.getElementById('plp-title').textContent = `Resultados para "${q}"`;
+        document.getElementById('bc-title').textContent = 'Búsqueda';
+      }
+
+      // mobile pills
+      const pillWrap = document.getElementById('mobile-cat-pills');
+      const allPill = `<button class="pill ${!cat ? 'active' : ''}" data-cat="">Todos</button>`;
+      const otherPills = window.NAFTER_CATEGORIES.map(c =>
+        `<button class="pill ${cat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+      ).join('');
+      pillWrap.innerHTML = allPill + otherPills;
+      pillWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        const v = btn.dataset.cat;
+        window.location.href = v ? `catalogo.html?cat=${v}` : 'catalogo.html';
+      });
+
+      // sort toggle (cycles through options)
+      const sortOptions = [
+        ['popular', 'Más populares'],
+        ['price-asc', 'Precio: menor a mayor'],
+        ['price-desc', 'Precio: mayor a menor'],
+        ['new', 'Más recientes'],
+      ];
+      let sortIdx = 0;
+      document.getElementById('sort-toggle').addEventListener('click', () => {
+        sortIdx = (sortIdx + 1) % sortOptions.length;
+        state.sort = sortOptions[sortIdx][0];
+        document.getElementById('sort-label').textContent = sortOptions[sortIdx][1];
+        render();
+      });
+
+      // checkbox handlers (filter)
+      document.querySelectorAll('[data-occ]').forEach(cb => {
+        cb.addEventListener('click', () => {
+          const v = cb.dataset.occ;
+          if (state.occ.has(v)) { state.occ.delete(v); cb.classList.remove('checked'); }
+          else { state.occ.add(v); cb.classList.add('checked'); }
+          render();
+        });
+      });
+      document.getElementById('personalizable-only').addEventListener('click', (e) => {
+        state.personalizable = !state.personalizable;
+        e.currentTarget.classList.toggle('checked', state.personalizable);
+        render();
+      });
+
+      // price filters
+      document.getElementById('min-price').addEventListener('input', (e) => {
+        state.minPrice = +e.target.value || 0;
+        render();
+      });
+      document.getElementById('max-price').addEventListener('input', (e) => {
+        state.maxPrice = +e.target.value || 9999;
+        render();
+      });
+
+      // clear
+      function clearAll() {
+        state.occ.clear(); state.personalizable = false;
+        document.querySelectorAll('.filter-group .checkbox').forEach(c => c.classList.remove('checked'));
+        document.getElementById('min-price').value = '';
+        document.getElementById('max-price').value = '';
+        state.minPrice = 0; state.maxPrice = 9999;
+        render();
+      }
+      document.getElementById('clear-filters').addEventListener('click', clearAll);
+      document.getElementById('reset-from-empty').addEventListener('click', clearAll);
+
+      function render() {
+        let items = window.NAFTER_PRODUCTS.slice();
+        if (state.cat) items = items.filter(p => p.category === state.cat || (p.occasion || []).includes(state.cat));
+        if (state.q) {
+          const qq = state.q.toLowerCase();
+          items = items.filter(p => p.name.toLowerCase().includes(qq) || (p.desc || '').toLowerCase().includes(qq));
+        }
+        if (state.occ.size) {
+          items = items.filter(p => (p.occasion || []).some(o => state.occ.has(o)));
+        }
+        if (state.personalizable) items = items.filter(p => p.personalizable);
+        items = items.filter(p => p.price >= state.minPrice && p.price <= state.maxPrice);
+
+        // sort
+        if (state.sort === 'price-asc') items.sort((a,b) => a.price - b.price);
+        else if (state.sort === 'price-desc') items.sort((a,b) => b.price - a.price);
+        else if (state.sort === 'new') items.reverse();
+        // popular = default order
+
+        const grid = document.getElementById('product-grid');
+        const empty = document.getElementById('empty-state');
+        const pagination = document.getElementById('pagination');
+        document.getElementById('results-count').textContent = items.length;
+
+        if (items.length === 0) {
+          grid.innerHTML = '';
+          grid.classList.add('hidden');
+          empty.classList.remove('hidden');
+          pagination.classList.add('hidden');
+        } else {
+          grid.classList.remove('hidden');
+          empty.classList.add('hidden');
+          pagination.classList.remove('hidden');
+          grid.innerHTML = items.map(NafterApp.renderProductCard).join('');
+          NafterApp.bindFavButtons(grid);
+        }
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

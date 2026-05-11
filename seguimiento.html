@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seguimiento de pedido · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="inner">
+        <div class="eyebrow">Seguimiento de pedido</div>
+        <h1>Mirá <em>en vivo</em> dónde está tu regalo.</h1>
+        <p>Ingresá tu número de orden y email. Te mostramos el estado actual y los próximos pasos. Sin enviar capturas, sin esperas.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Inicio</a> · <b>Seguimiento</b>
+      </div>
+
+      <div class="tracking-wrap">
+        <div>
+          <div class="tracking-card">
+            <h2 style="font-family:'Playfair Display'; font-weight: 500; font-size: 22px; color: var(--brown); margin-bottom: 14px;">Consultá tu pedido</h2>
+            <div class="tracking-search">
+              <input class="input" id="order-input" placeholder="Nº de orden · ej: NFT-XXXXXX" />
+              <button class="btn" id="track-btn">Rastrear</button>
+            </div>
+            <div id="tracking-result"></div>
+          </div>
+        </div>
+
+        <aside class="tracking-aside">
+          <div class="help-card">
+            <h4>¿Necesitás ayuda?</h4>
+            <p>Si tu pedido no aparece o querés coordinar la entrega, escribinos por WhatsApp. Te atendemos al toque.</p>
+            <a href="#" class="wa-btn" onclick="event.preventDefault(); NafterApp.showToast('Abriendo WhatsApp…','success')">
+              <span>📱</span>
+              <span>Atención por WhatsApp</span>
+            </a>
+          </div>
+
+          <div class="help-card">
+            <h4>Estados del pedido</h4>
+            <ul style="list-style: none; font-size: 13px; line-height: 1.9; color: var(--brown);">
+              <li>✅ <b>Confirmado:</b> recibimos tu pago</li>
+              <li>🎨 <b>En preparación:</b> armando tu regalo</li>
+              <li>📦 <b>Empaquetado:</b> listo para salir</li>
+              <li>🚚 <b>En camino:</b> con el repartidor</li>
+              <li>♡ <b>Entregado:</b> ¡llegó a destino!</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('seguimiento');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+
+      const input = document.getElementById('order-input');
+      const result = document.getElementById('tracking-result');
+
+      // Pre-fill with last order if exists
+      const lastOrder = JSON.parse(localStorage.getItem('nafter_last_order') || 'null');
+      if (lastOrder) {
+        input.value = lastOrder.id;
+      }
+
+      function fmtDate(d) {
+        return d.toLocaleString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function renderTracking(order) {
+        const created = new Date(order.createdAt);
+        const now = new Date();
+        const minutesAgo = (now - created) / 60000;
+
+        // Mock stage based on elapsed time. For a real order it'd come from backend.
+        // For demo: each stage takes ~4 minutes so we see progression
+        const stages = [
+          { key: 'confirmado', label: 'Pedido confirmado', icon: '✅', minutes: 0 },
+          { key: 'preparacion', label: 'En preparación', icon: '🎨', minutes: 4 },
+          { key: 'empaquetado', label: 'Empaquetado', icon: '📦', minutes: 8 },
+          { key: 'camino', label: 'En camino', icon: '🚚', minutes: 12 },
+          { key: 'entregado', label: 'Entregado', icon: '♡', minutes: 16 },
+        ];
+
+        let currentIdx = stages.findIndex((s, i) => {
+          const next = stages[i + 1];
+          return !next || minutesAgo < next.minutes;
+        });
+        if (currentIdx < 0) currentIdx = stages.length - 1;
+
+        const itemsHtml = order.items.map(it => `
+          <div class="sum-item" style="padding: 6px 0;">
+            <div class="t ${it.img}" data-q="${it.qty}"></div>
+            <div class="info">
+              <div class="n">${it.name}</div>
+            </div>
+            <div class="p">${NafterApp.fmtPrice(it.price * it.qty)}</div>
+          </div>
+        `).join('');
+
+        result.innerHTML = `
+          <div style="border-top: 1px solid var(--line); padding-top: 24px; margin-top: 24px;">
+            <span class="tracking-status">
+              ${stages[currentIdx].label}
+            </span>
+            <div class="tracking-order-id">Orden <b>${order.id}</b></div>
+            <div class="tracking-meta">
+              Realizado el ${fmtDate(created)} · Email ${order.email} · Total ${NafterApp.fmtPriceDecimal(order.total)}
+            </div>
+
+            <ul class="timeline">
+              ${stages.map((s, i) => {
+                const cls = i < currentIdx ? 'done' : (i === currentIdx ? 'current' : 'pending');
+                const timeText = i <= currentIdx ?
+                  fmtDate(new Date(created.getTime() + s.minutes * 60000)) :
+                  'Pendiente';
+                return `
+                  <li class="${cls}">
+                    <div class="stage">${s.icon} ${s.label}</div>
+                    <div class="time">${timeText}</div>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+
+            <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line);">
+              <h4 style="font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brown); margin-bottom: 12px; font-weight: 700;">Productos del pedido</h4>
+              ${itemsHtml}
+            </div>
+
+            ${currentIdx < stages.length - 1 ? `
+              <div class="alert info" style="margin-top: 24px;">
+                <div class="alert-ico">⏱</div>
+                <div class="alert-body">
+                  <div class="alert-t">Estimado de llegada</div>
+                  Te enviaremos un WhatsApp cuando el repartidor esté a 15 minutos de tu dirección.
+                </div>
+              </div>
+            ` : `
+              <div class="alert shield" style="margin-top: 24px;">
+                <div class="alert-ico">♡</div>
+                <div class="alert-body">
+                  <div class="alert-t">¡Entregado!</div>
+                  Esperamos que el detalle haya alegrado el día. ¿Nos dejás una reseña?
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function track() {
+        const code = input.value.trim().toUpperCase();
+        if (!code) { NafterApp.showToast('Ingresá un número de orden'); return; }
+
+        // Try localStorage first
+        if (lastOrder && lastOrder.id === code) {
+          renderTracking(lastOrder);
+          return;
+        }
+
+        // For demo: if it matches NFT-XXXXXX pattern, generate a mock order
+        if (/^NFT-[A-Z0-9]{4,}$/.test(code)) {
+          const mockOrder = {
+            id: code,
+            email: 'cliente@ejemplo.com',
+            total: 367,
+            createdAt: new Date(Date.now() - 6 * 60000).toISOString(), // 6 min ago
+            items: [
+              { id: 'spring-romance', name: 'Caja Spring Romance', price: 169, qty: 1, img: 'flowers' },
+              { id: 'joyero-bella', name: 'Joyero Bella · grabado', price: 198, qty: 1, img: 'alt' },
+            ],
+          };
+          renderTracking(mockOrder);
+          return;
+        }
+
+        result.innerHTML = `
+          <div class="alert danger" style="margin-top: 24px;">
+            <div class="alert-ico">⚠</div>
+            <div class="alert-body">
+              <div class="alert-t">No encontramos ese pedido</div>
+              Revisá el número (formato NFT-XXXXXX) o escribinos por WhatsApp para que lo busquemos por ti.
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('track-btn').addEventListener('click', track);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') track(); });
+
+      // Auto-track if there's a last order
+      if (lastOrder) track();
+    });
+  </script>
+</body>
+</html>

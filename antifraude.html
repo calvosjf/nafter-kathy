@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alertas antifraude · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="inner">
+        <div class="eyebrow">Seguridad & Confianza</div>
+        <h1>Tu compra <em>siempre</em> segura.</h1>
+        <p>Conocé las prácticas que aplicamos para proteger tus datos y cómo identificar intentos de estafa que se hacen pasar por Nafter.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Inicio</a> · <a href="atencion.html">Atención</a> · <b>Alertas antifraude</b>
+      </div>
+
+      <!-- Lo que Nafter SÍ hace -->
+      <section style="padding: 36px 0 16px;">
+        <h2 style="font-family:'Playfair Display'; font-weight: 500; font-size: 28px; color: var(--brown); margin-bottom: 18px;">Cómo protegemos tu compra</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" class="security-grid">
+          <div class="alert shield" style="flex-direction: column; align-items: stretch; padding: 22px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+              <div class="alert-ico">🔒</div>
+              <div style="font-family: 'Playfair Display'; font-weight: 500; font-size: 17px; color: #2F5728;">Cifrado SSL/TLS</div>
+            </div>
+            <p style="margin: 0; font-size: 13px;">Toda la información viaja cifrada. Verás el candado verde en tu navegador y la URL empieza con <b>https://</b>.</p>
+          </div>
+
+          <div class="alert shield" style="flex-direction: column; align-items: stretch; padding: 22px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+              <div class="alert-ico">💳</div>
+              <div style="font-family: 'Playfair Display'; font-weight: 500; font-size: 17px; color: #2F5728;">Pago certificado</div>
+            </div>
+            <p style="margin: 0; font-size: 13px;">Procesamos los pagos por <b>Culqi y Mercado Pago</b>, pasarelas certificadas PCI-DSS y 3D Secure.</p>
+          </div>
+
+          <div class="alert shield" style="flex-direction: column; align-items: stretch; padding: 22px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+              <div class="alert-ico">🚫</div>
+              <div style="font-family: 'Playfair Display'; font-weight: 500; font-size: 17px; color: #2F5728;">Sin datos bancarios expuestos</div>
+            </div>
+            <p style="margin: 0; font-size: 13px;">No publicamos cuentas bancarias en la web. Nafter <b>nunca</b> pide enviar capturas de pago por WhatsApp.</p>
+          </div>
+
+          <div class="alert shield" style="flex-direction: column; align-items: stretch; padding: 22px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+              <div class="alert-ico">📓</div>
+              <div style="font-family: 'Playfair Display'; font-weight: 500; font-size: 17px; color: #2F5728;">Libro de Reclamaciones</div>
+            </div>
+            <p style="margin: 0; font-size: 13px;">Cumplimos con INDECOPI: tu reclamación tiene número de registro inmediato y respuesta en 30 días hábiles.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Señales de fraude -->
+      <section style="padding: 32px 0 16px;">
+        <h2 style="font-family:'Playfair Display'; font-weight: 500; font-size: 28px; color: var(--brown); margin-bottom: 8px;">Señales de que <span style="color: var(--danger);">no es Nafter</span></h2>
+        <p class="muted" style="margin-bottom: 24px;">Si recibís un mensaje con cualquiera de estas señales, no respondas y avisanos:</p>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 12px;">
+          <div class="alert danger">
+            <div class="alert-ico">⚠</div>
+            <div class="alert-body">
+              <div class="alert-t">Te piden enviar captura de pago por WhatsApp</div>
+              Nafter <b>nunca</b> pide eso. Todos nuestros pagos se confirman automáticamente vía Culqi o Mercado Pago.
+            </div>
+          </div>
+          <div class="alert danger">
+            <div class="alert-ico">⚠</div>
+            <div class="alert-body">
+              <div class="alert-t">Te piden depositar a una cuenta personal o ajena</div>
+              Cualquier transferencia "para apurar el pedido" o "a la cuenta de la encargada" es estafa. No lo hagas.
+            </div>
+          </div>
+          <div class="alert danger">
+            <div class="alert-ico">⚠</div>
+            <div class="alert-body">
+              <div class="alert-t">Te piden tu clave de Yape, PIN de tarjeta o código OTP</div>
+              <b>Jamás</b> pediremos eso. Ninguna empresa seria lo hace. Si te lo piden, es estafa.
+            </div>
+          </div>
+          <div class="alert danger">
+            <div class="alert-ico">⚠</div>
+            <div class="alert-body">
+              <div class="alert-t">Mensajes con urgencia exagerada</div>
+              "Tu pedido se cancelará en 5 minutos si no transferís", "Última oportunidad", "Hacé clic ya": son tácticas de estafa para que no pienses con calma.
+            </div>
+          </div>
+          <div class="alert danger">
+            <div class="alert-ico">⚠</div>
+            <div class="alert-body">
+              <div class="alert-t">Links sospechosos o URLs raras</div>
+              Nuestros dominios son <b>nafter.pe</b> y <b>www.nafter.pe</b>. Desconfía de variantes como nafter-pe.com, nafterperu.shop, etc.
+            </div>
+          </div>
+          <div class="alert danger">
+            <div class="alert-ico">⚠</div>
+            <div class="alert-body">
+              <div class="alert-t">Te contactan por números no oficiales</div>
+              Nuestro WhatsApp oficial es <b>+51 999 999 999</b>. Confirmá siempre que es ese antes de coordinar.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cómo proteger tus datos -->
+      <section style="padding: 32px 0;">
+        <h2 style="font-family:'Playfair Display'; font-weight: 500; font-size: 28px; color: var(--brown); margin-bottom: 18px;">Buenas prácticas para tu compra online</h2>
+
+        <div class="steps-row">
+          <div class="step-card">
+            <div class="num">🔍</div>
+            <h4>Verificá la URL</h4>
+            <p>Antes de pagar, confirmá que el dominio sea <b>nafter.pe</b> y que aparezca el candado de seguridad.</p>
+          </div>
+          <div class="step-card">
+            <div class="num">📧</div>
+            <h4>Confirmá el remitente</h4>
+            <p>Nuestros emails salen de @nafter.pe. Si recibís uno de otro dominio diciéndose Nafter, es falso.</p>
+          </div>
+          <div class="step-card">
+            <div class="num">🔐</div>
+            <h4>Usá contraseñas fuertes</h4>
+            <p>Si te creás cuenta, usá una contraseña única (no reciclada de otros sitios) y activá doble factor donde puedas.</p>
+          </div>
+          <div class="step-card">
+            <div class="num">💬</div>
+            <h4>Ante la duda, escribinos</h4>
+            <p>Si algo te parece raro, escribinos por <b>nafter.pe/atencion</b> antes de hacer cualquier pago.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Si fuiste víctima -->
+      <section style="padding: 32px 0 64px;">
+        <h2 style="font-family:'Playfair Display'; font-weight: 500; font-size: 28px; color: var(--brown); margin-bottom: 12px;">¿Te contactaron en nombre de Nafter?</h2>
+        <p class="muted" style="margin-bottom: 24px;">Si recibiste un mensaje sospechoso o caíste en una estafa, contanos:</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;" class="report-grid">
+          <div class="help-card">
+            <h4>📩 Reportanos a nosotros</h4>
+            <p>Escribinos al email oficial <b>seguridad@nafter.pe</b> con captura del mensaje. Nos ayudás a denunciar al estafador.</p>
+            <a href="atencion.html#contacto" class="btn">Escribir a Nafter</a>
+          </div>
+          <div class="help-card" style="background: #FAE4E0; border-color: #DFA89F;">
+            <h4 style="color: #6B2A22;">⚠ Si transferiste dinero</h4>
+            <p style="color: #6B2A22;">Llamá inmediatamente a tu banco y denunciá en la <b>Policía Nacional (División de Investigación de Delitos de Alta Tecnología, DIVINDAT)</b>.</p>
+            <ul style="list-style: none; font-size: 12px; color: #6B2A22; margin-top: 8px;">
+              <li>📱 0800-12-126</li>
+              <li>🌐 denuncias.policia.gob.pe</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+    });
+  </script>
+  <style>
+    @media (max-width: 760px) {
+      .security-grid { grid-template-columns: 1fr !important; }
+      .report-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</body>
+</html>

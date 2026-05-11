@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tu carrito · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Inicio</a> · <b>Carrito</b>
+      </div>
+
+      <div style="padding: 28px 0 12px;">
+        <h1 style="font-family:'Playfair Display'; font-weight: 500; font-size: 36px; color: var(--brown);">Tu carrito</h1>
+        <p class="muted" style="margin-top: 4px;" id="cart-subtitle">Revisá tus regalos antes de pagar.</p>
+      </div>
+
+      <div id="cart-root"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+
+      const root = document.getElementById('cart-root');
+      const subtitle = document.getElementById('cart-subtitle');
+      const FREE_SHIP_THRESHOLD = 400;
+      const SHIPPING_COST = 12;
+
+      const ribbonLabels = { gold: 'Cinta dorada', blush: 'Cinta rosa polvo', brown: 'Cinta marrón', rose: 'Cinta rosa claro', bronze: 'Cinta bronce' };
+
+      function render() {
+        const cart = NafterApp.getCart();
+        subtitle.textContent = cart.length
+          ? `${cart.reduce((s,i) => s+i.qty, 0)} producto${cart.length > 1 ? 's' : ''} listo${cart.length > 1 ? 's' : ''} para enviar.`
+          : 'Todavía no agregaste nada. Mirá nuestro catálogo.';
+
+        if (cart.length === 0) {
+          root.innerHTML = `
+            <div class="cart-empty">
+              <div class="ico">🛍</div>
+              <h3>Tu carrito está vacío</h3>
+              <p>Encontrá el regalo perfecto en nuestro catálogo.</p>
+              <a href="catalogo.html" class="btn">Ver catálogo</a>
+            </div>`;
+          return;
+        }
+
+        const subtotal = NafterApp.cartSubtotal();
+        const freeShip = subtotal >= FREE_SHIP_THRESHOLD;
+        const shipping = freeShip ? 0 : SHIPPING_COST;
+        const discount = 0; // can be enabled with promo code
+        const grand = subtotal + shipping - discount;
+
+        const remaining = Math.max(0, FREE_SHIP_THRESHOLD - subtotal);
+        const progress = Math.min(100, (subtotal / FREE_SHIP_THRESHOLD) * 100);
+
+        const itemsHtml = cart.map((it, idx) => `
+          <div class="cart-item">
+            <div class="thumb ${it.img}"></div>
+            <div class="info">
+              <div class="n">${it.name}</div>
+              <div class="v">${ribbonLabels[it.ribbon] || 'Cinta dorada'}${it.message ? ' · "' + it.message.slice(0, 50) + (it.message.length > 50 ? '…' : '') + '"' : ''}</div>
+              <div class="actions">
+                <div class="qty">
+                  <button class="qb" data-qty="-1" data-idx="${idx}">−</button>
+                  <span class="q">${it.qty}</span>
+                  <button class="qb" data-qty="+1" data-idx="${idx}">+</button>
+                </div>
+                <button class="remove" data-remove="${idx}">Quitar</button>
+              </div>
+            </div>
+            <div class="price-col">
+              <div class="price">${NafterApp.fmtPrice(it.price * it.qty)}</div>
+              ${it.qty > 1 ? `<div class="muted" style="font-size: 11px;">${NafterApp.fmtPrice(it.price)} c/u</div>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        root.innerHTML = `
+          <div class="cart-layout">
+            <div class="cart-list">${itemsHtml}</div>
+
+            <aside class="cart-summary">
+              <h3>Resumen</h3>
+              <div class="shipping-bar">
+                <div style="font-size: 18px;">🚚</div>
+                <div class="text">
+                  ${freeShip ? '<b>¡Envío gratis activado!</b>' : `A <b>${NafterApp.fmtPrice(remaining)}</b> del envío gratis`}
+                  <div class="progress"><div class="fill" style="width: ${progress}%;"></div></div>
+                </div>
+              </div>
+
+              <div class="promo-row">
+                <input class="input" placeholder="Código de descuento" id="promo-input" />
+                <button class="btn" id="promo-btn">Aplicar</button>
+              </div>
+
+              <div class="total-row"><span>Subtotal</span><span class="v">${NafterApp.fmtPrice(subtotal)}</span></div>
+              <div class="total-row"><span>Envío Lima</span><span class="v">${freeShip ? 'Gratis' : NafterApp.fmtPriceDecimal(shipping)}</span></div>
+              ${discount ? `<div class="total-row" style="color: var(--success);"><span>Descuento</span><span class="v">− ${NafterApp.fmtPriceDecimal(discount)}</span></div>` : ''}
+              <div class="total-row grand"><span>Total</span><span class="v">${NafterApp.fmtPriceDecimal(grand)}</span></div>
+
+              <a href="checkout.html" class="btn block lg" style="margin-top: 16px;">Ir al checkout →</a>
+              <a href="catalogo.html" class="btn ghost block" style="margin-top: 6px;">← Seguir comprando</a>
+
+              <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); text-align: center;">
+                🔒 Pago seguro · Datos protegidos por Culqi
+              </div>
+            </aside>
+          </div>
+        `;
+
+        // bind controls
+        root.querySelectorAll('[data-qty]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = +btn.dataset.idx;
+            const delta = +btn.dataset.qty;
+            const cart = NafterApp.getCart();
+            const newQty = (cart[idx]?.qty || 1) + delta;
+            if (newQty < 1) {
+              NafterApp.removeFromCart(idx);
+            } else {
+              NafterApp.updateQty(idx, newQty);
+            }
+            render();
+          });
+        });
+        root.querySelectorAll('[data-remove]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = +btn.dataset.remove;
+            NafterApp.removeFromCart(idx);
+            NafterApp.showToast('Producto retirado del carrito');
+            render();
+          });
+        });
+        document.getElementById('promo-btn').addEventListener('click', () => {
+          const v = document.getElementById('promo-input').value.trim().toUpperCase();
+          if (!v) return;
+          if (v === 'NAFTER10') {
+            NafterApp.showToast('Cupón NAFTER10 aplicado (-10%)', 'success');
+          } else {
+            NafterApp.showToast('Cupón no válido. Probá NAFTER10');
+          }
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

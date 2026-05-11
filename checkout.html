@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Inicio</a> · <a href="carrito.html">Carrito</a> · <b>Checkout seguro 🔒</b>
+      </div>
+
+      <div style="padding: 28px 0 6px;">
+        <h1 style="font-family:'Playfair Display'; font-weight: 500; font-size: 34px; color: var(--brown);">Finalizar compra</h1>
+        <p class="muted" style="margin-top: 4px;">3 minutos para que tu regalo esté en camino.</p>
+      </div>
+
+      <div id="ck-root"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+
+      const root = document.getElementById('ck-root');
+      const cart = NafterApp.getCart();
+      const SHIPPING_COST = 12;
+      const FREE_SHIP_THRESHOLD = 400;
+
+      const ribbonLabels = { gold: 'Cinta dorada', blush: 'Cinta rosa polvo', brown: 'Cinta marrón', rose: 'Cinta rosa claro', bronze: 'Cinta bronce' };
+
+      if (cart.length === 0) {
+        root.innerHTML = `
+          <div class="cart-empty" style="margin-top: 24px;">
+            <div class="ico">🛍</div>
+            <h3>Tu carrito está vacío</h3>
+            <p>Agregá productos antes de pasar al checkout.</p>
+            <a href="catalogo.html" class="btn">Ver catálogo</a>
+          </div>`;
+        return;
+      }
+
+      const subtotal = NafterApp.cartSubtotal();
+      const freeShip = subtotal >= FREE_SHIP_THRESHOLD;
+      const shipping = freeShip ? 0 : SHIPPING_COST;
+      const grand = subtotal + shipping;
+
+      const itemsHtml = cart.map(it => `
+        <div class="sum-item">
+          <div class="t ${it.img}" data-q="${it.qty}"></div>
+          <div class="info">
+            <div class="n">${it.name}</div>
+            <div class="v">${ribbonLabels[it.ribbon] || 'Cinta dorada'}${it.message ? ' · personalizado' : ''}</div>
+          </div>
+          <div class="p">${NafterApp.fmtPrice(it.price * it.qty)}</div>
+        </div>
+      `).join('');
+
+      const message = cart.find(i => i.message)?.message;
+
+      root.innerHTML = `
+        <div class="ck-layout">
+          <form class="ck-form" id="ck-form" novalidate>
+            <div class="ck-step">
+              <h3><span class="num">1</span>Documento</h3>
+              <div class="toggle" id="doc-toggle">
+                <button type="button" class="opt active" data-doc="boleta">Boleta</button>
+                <button type="button" class="opt" data-doc="factura">Factura · RUC</button>
+              </div>
+              <input class="input" placeholder="DNI" id="ck-dni" required />
+              <div id="ck-ruc-wrap" class="hidden">
+                <div class="spacer-sm"></div>
+                <input class="input" placeholder="RUC de la empresa" id="ck-ruc" />
+                <div class="spacer-sm"></div>
+                <input class="input" placeholder="Razón social" id="ck-rs" />
+              </div>
+            </div>
+
+            <div class="ck-step">
+              <h3><span class="num">2</span>Contacto</h3>
+              <input class="input" placeholder="Email" type="email" id="ck-email" required />
+              <div class="spacer-sm"></div>
+              <div class="row2">
+                <input class="input" placeholder="Nombre" id="ck-nombre" required />
+                <input class="input" placeholder="Apellido" id="ck-apellido" required />
+              </div>
+              <input class="input" placeholder="Celular · +51" id="ck-tel" required />
+            </div>
+
+            <div class="ck-step">
+              <h3><span class="num">3</span>Entrega</h3>
+              <div class="toggle" id="ship-toggle">
+                <button type="button" class="opt active" data-ship="domicilio">A domicilio</button>
+                <button type="button" class="opt" data-ship="tienda">Recojo en tienda</button>
+              </div>
+              <input class="input" placeholder="Dirección" id="ck-dir" required />
+              <div class="spacer-sm"></div>
+              <div class="row3">
+                <input class="input" placeholder="Distrito" id="ck-dist" required />
+                <input class="input" placeholder="Referencia" id="ck-ref" />
+                <input class="input" placeholder="Cód. postal" id="ck-cp" />
+              </div>
+              <div class="notice" style="margin-top: 12px;">
+                <div class="head">🚚 Entrega <b>hoy 6–9pm</b></div>
+                <div>Confirmás los detalles del horario por WhatsApp con el repartidor.</div>
+              </div>
+            </div>
+
+            <div class="ck-step">
+              <h3><span class="num">4</span>Método de pago</h3>
+              <div class="pay-tabs" id="pay-tabs">
+                <button type="button" class="pay-tab active" data-pay="yape">
+                  <div class="pay-ico yape">Y</div>
+                  <div class="label-l">Yape</div>
+                </button>
+                <button type="button" class="pay-tab" data-pay="plin">
+                  <div class="pay-ico plin">P</div>
+                  <div class="label-l">Plin</div>
+                </button>
+                <button type="button" class="pay-tab" data-pay="visa">
+                  <div class="pay-ico visa">VISA</div>
+                  <div class="label-l">Visa</div>
+                </button>
+                <button type="button" class="pay-tab" data-pay="mc">
+                  <div class="pay-ico mc">MC</div>
+                  <div class="label-l">Mastercard</div>
+                </button>
+                <button type="button" class="pay-tab" data-pay="pe">
+                  <div class="pay-ico pe">PE</div>
+                  <div class="label-l">PagoEfectivo</div>
+                </button>
+                <button type="button" class="pay-tab" data-pay="pp">
+                  <div class="pay-ico pp">PP</div>
+                  <div class="label-l">PayPal</div>
+                </button>
+              </div>
+              <div class="notice" id="pay-notice"></div>
+            </div>
+
+            <!-- Antifraud badges -->
+            <div class="ck-step">
+              <h3><span class="num">5</span>Seguridad de tu pago</h3>
+              <div class="alert shield">
+                <div class="alert-ico">🔒</div>
+                <div class="alert-body">
+                  <div class="alert-t">Tu compra está protegida</div>
+                  Procesamos el pago por pasarelas certificadas. No exponemos cuentas bancarias ni te pediremos enviar captura por WhatsApp.
+                </div>
+              </div>
+              <div class="secure-badge-row">
+                <div class="secure-badge">
+                  <div class="ico">🔐</div>
+                  <div class="t"><b>SSL/TLS</b><br>Datos cifrados</div>
+                </div>
+                <div class="secure-badge">
+                  <div class="ico">💳</div>
+                  <div class="t"><b>3D Secure</b><br>Procesado por Culqi</div>
+                </div>
+                <div class="secure-badge">
+                  <div class="ico">🛡</div>
+                  <div class="t"><b>Antifraude</b><br>Monitoreo continuo</div>
+                </div>
+              </div>
+              <div class="alert warn" style="margin-top: 8px;">
+                <div class="alert-ico">⚠</div>
+                <div class="alert-body">
+                  <b>Recordá:</b> Nafter <b>nunca</b> pide tu clave de Yape, PIN de tarjeta ni código OTP. Si te lo piden en nombre nuestro, es estafa. <a href="antifraude.html" style="color: inherit; text-decoration: underline;">Ver alertas antifraude</a>.
+                </div>
+              </div>
+            </div>
+
+            <!-- Terms checkbox -->
+            <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 16px; background: var(--cream); border-radius: 8px; border: 1px solid var(--line);">
+              <span class="checkbox" id="terms-check" style="margin-top: 2px;"></span>
+              <span style="font-size: 12.5px; color: var(--brown); line-height: 1.55;">
+                Acepto los <a href="terminos.html" target="_blank" style="color: var(--bronze); text-decoration: underline;">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank" style="color: var(--bronze); text-decoration: underline;">Política de privacidad</a> de Nafter Perú.
+              </span>
+            </label>
+
+            <button type="submit" class="btn block lg" style="margin-top: 16px;" id="pay-btn">Pagar ${NafterApp.fmtPriceDecimal(grand)} con Yape 🔒</button>
+            <p class="muted center" style="margin-top: 12px; font-size: 11.5px; line-height: 1.5;">
+              Procesado por Culqi · SSL · 3D Secure · No exponemos cuentas bancarias.<br>
+              ¿Dudas legales? <a href="terminos.html" style="color: var(--bronze); text-decoration: underline;">Términos</a> · <a href="privacidad.html" style="color: var(--bronze); text-decoration: underline;">Privacidad</a> · <a href="libro-reclamaciones.html" style="color: var(--bronze); text-decoration: underline;">Libro de Reclamaciones</a>
+            </p>
+          </form>
+
+          <aside class="ck-summary">
+            <div class="sum-card">
+              <h4>Resumen del pedido</h4>
+              ${itemsHtml}
+              <div style="border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px;">
+                <div class="total-row"><span>Subtotal</span><span class="v">${NafterApp.fmtPrice(subtotal)}</span></div>
+                <div class="total-row"><span>Envío Lima · hoy</span><span class="v">${freeShip ? 'Gratis' : NafterApp.fmtPriceDecimal(shipping)}</span></div>
+                <div class="total-row grand"><span>Total a pagar</span><span class="v">${NafterApp.fmtPriceDecimal(grand)}</span></div>
+              </div>
+            </div>
+
+            ${message ? `
+            <div class="sum-card" style="background: var(--ivory);">
+              <div style="font-family:'Playfair Display'; font-weight: 500; font-size: 15px; color: var(--brown); margin-bottom: 8px;">💌 Mensaje incluido</div>
+              <div style="font-style: italic; color: var(--muted); font-size: 13px;">"${message}"</div>
+              <a href="carrito.html" style="color: var(--bronze); text-decoration: underline; font-size: 11px; margin-top: 10px; display: inline-block;">Editar mensaje</a>
+            </div>` : ''}
+
+            <div class="muted" style="font-size: 11.5px; line-height: 1.5; display: flex; gap: 10px; padding: 0 4px;">
+              <span>🔒</span>
+              <span>Compra protegida por <b style="color: var(--brown);">Culqi & Mercado Pago</b>. Devolución garantizada hasta 7 días.</span>
+            </div>
+          </aside>
+        </div>
+      `;
+
+      // ===== Document toggle =====
+      let docType = 'boleta';
+      document.getElementById('doc-toggle').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-doc]');
+        if (!b) return;
+        document.querySelectorAll('#doc-toggle .opt').forEach(o => o.classList.remove('active'));
+        b.classList.add('active');
+        docType = b.dataset.doc;
+        document.getElementById('ck-ruc-wrap').classList.toggle('hidden', docType !== 'factura');
+        document.getElementById('ck-dni').placeholder = docType === 'factura' ? 'DNI del contacto' : 'DNI';
+      });
+
+      // ===== Shipping toggle =====
+      let shipType = 'domicilio';
+      document.getElementById('ship-toggle').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-ship]');
+        if (!b) return;
+        document.querySelectorAll('#ship-toggle .opt').forEach(o => o.classList.remove('active'));
+        b.classList.add('active');
+        shipType = b.dataset.ship;
+      });
+
+      // ===== Payment selector =====
+      const payNotices = {
+        yape: { head: '<span class="tag-yape">YAPE</span> Pago automatizado', body: 'Te llegará una notificación al celular registrado. La compra se confirma automáticamente — <b>no necesitás enviar captura por WhatsApp</b>.' },
+        plin: { head: '<span class="tag-yape" style="background:#00BCC0;">PLIN</span> Pago automatizado', body: 'Recibís notificación en tu app y la compra se confirma sola.' },
+        visa: { head: '💳 Tarjeta Visa', body: 'Procesado por Culqi con 3D Secure. Tu información financiera queda protegida.' },
+        mc: { head: '💳 Tarjeta Mastercard', body: 'Procesado por Culqi con 3D Secure. Tu información financiera queda protegida.' },
+        pe: { head: '🏪 PagoEfectivo', body: 'Te damos un código para pagar en cualquier agente o bodega afiliada. Validez 48h.' },
+        pp: { head: 'PayPal', body: 'Te redirigimos a tu cuenta PayPal para confirmar el pago.' },
+      };
+      const payLabels = { yape: 'Yape', plin: 'Plin', visa: 'tarjeta Visa', mc: 'tarjeta Mastercard', pe: 'PagoEfectivo', pp: 'PayPal' };
+      let payMethod = 'yape';
+      function setPayNotice() {
+        const n = payNotices[payMethod];
+        document.getElementById('pay-notice').innerHTML = `<div class="head">${n.head}</div><div>${n.body}</div>`;
+        document.getElementById('pay-btn').textContent = `Pagar ${NafterApp.fmtPriceDecimal(grand)} con ${payLabels[payMethod]} 🔒`;
+      }
+      setPayNotice();
+      document.getElementById('pay-tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pay]');
+        if (!b) return;
+        document.querySelectorAll('#pay-tabs .pay-tab').forEach(t => t.classList.remove('active'));
+        b.classList.add('active');
+        payMethod = b.dataset.pay;
+        setPayNotice();
+      });
+
+      // ===== Terms checkbox =====
+      let termsAccepted = false;
+      const termsCheck = document.getElementById('terms-check');
+      termsCheck.addEventListener('click', () => {
+        termsAccepted = !termsAccepted;
+        termsCheck.classList.toggle('checked', termsAccepted);
+      });
+
+      // ===== Form submit =====
+      document.getElementById('ck-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const required = ['ck-email', 'ck-nombre', 'ck-apellido', 'ck-tel', 'ck-dir', 'ck-dist', 'ck-dni'];
+        let firstMissing = null;
+        for (const id of required) {
+          const f = document.getElementById(id);
+          if (f && !f.value.trim()) { firstMissing = f; break; }
+        }
+        if (firstMissing) {
+          firstMissing.focus();
+          firstMissing.style.borderColor = 'var(--danger)';
+          firstMissing.addEventListener('input', () => { firstMissing.style.borderColor = ''; }, { once: true });
+          NafterApp.showToast('Completá los campos requeridos');
+          return;
+        }
+        if (!termsAccepted) {
+          NafterApp.showToast('Debés aceptar los Términos y la Política de privacidad');
+          termsCheck.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        // simulate processing
+        const btn = document.getElementById('pay-btn');
+        btn.disabled = true;
+        btn.textContent = 'Procesando pago…';
+
+        setTimeout(() => {
+          // save order
+          const orderId = 'NFT-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+          NafterApp.saveLastOrder({
+            id: orderId,
+            items: cart,
+            total: grand,
+            method: payMethod,
+            email: document.getElementById('ck-email').value,
+            createdAt: new Date().toISOString(),
+          });
+
+          // clear cart
+          NafterApp.clearCart();
+
+          // success modal
+          const overlay = NafterApp.showModal(`
+            <div class="check-big">✓</div>
+            <h2>¡Pedido confirmado!</h2>
+            <p>Tu regalo está en preparación. Te enviamos los detalles al correo registrado.</p>
+            <div class="order-id">Nº de orden: <b>${orderId}</b></div>
+            <a href="index.html" class="btn block">Volver al inicio</a>
+            <a href="catalogo.html" class="btn ghost block" style="margin-top: 8px;">Seguir comprando</a>
+          `);
+        }, 1100);
+      });
+    });
+  </script>
+</body>
+</html>

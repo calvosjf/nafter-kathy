@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Corporativo · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- HERO -->
+    <section class="b2b-hero">
+      <div class="inner">
+        <div class="eyebrow">Nafter para empresas · B2B</div>
+        <h1>Regalos que <em>conectan</em> con tu marca y tu equipo.</h1>
+        <p>Detalles corporativos personalizados con la identidad de tu empresa, factura electrónica, cotización por volumen, asesoría dedicada y entrega coordinada en Lima y provincias.</p>
+        <div class="cta-row">
+          <a href="#cotizar" class="btn gold lg">Solicitar cotización</a>
+          <a href="#catalogo" class="btn outline lg" style="border-color: var(--gold); color: var(--gold);">Ver catálogo empresarial</a>
+        </div>
+        <div class="b2b-stats">
+          <div class="b2b-stat"><div class="v">+120</div><div class="l">empresas atendidas</div></div>
+          <div class="b2b-stat"><div class="v">24h</div><div class="l">tiempo de respuesta</div></div>
+          <div class="b2b-stat"><div class="v">15%</div><div class="l">descuento desde 50 unidades</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORM -->
+    <section id="cotizar">
+      <div class="b2b-form-card">
+        <h2>Cotizá tu pedido corporativo</h2>
+        <p class="sub">Respondemos en menos de 24h hábiles con propuesta personalizada.</p>
+
+        <form id="b2b-form" class="field-stack">
+          <div class="row2">
+            <input class="input" placeholder="Nombre y apellido" required />
+            <input class="input" placeholder="Cargo" />
+          </div>
+          <div class="row2">
+            <input class="input" placeholder="Email corporativo" type="email" required />
+            <input class="input" placeholder="Celular" required />
+          </div>
+          <div class="row2">
+            <input class="input" placeholder="Empresa" required />
+            <input class="input" placeholder="RUC" />
+          </div>
+          <div class="row3">
+            <select class="input">
+              <option>Cantidad estimada</option>
+              <option>20–50 unidades</option>
+              <option>50–100 unidades</option>
+              <option>100–250 unidades</option>
+              <option>+250 unidades</option>
+            </select>
+            <input class="input" placeholder="Fecha estimada" type="text" onfocus="this.type='date'" onblur="if(!this.value) this.type='text'" />
+            <select class="input">
+              <option>Presupuesto por unidad</option>
+              <option>S/ 50–80</option>
+              <option>S/ 80–150</option>
+              <option>S/ 150–250</option>
+              <option>+ S/ 250</option>
+            </select>
+          </div>
+          <textarea class="textarea" placeholder="Contanos qué necesitás: ocasión, idea, identidad de marca a incluir, presupuesto total…" style="min-height: 100px;"></textarea>
+          <div class="check-row">
+            <span class="checkbox" id="b2b-check"></span>
+            <span style="font-size: 12px; color: var(--muted);">Acepto recibir comunicaciones comerciales de Nafter Perú.</span>
+          </div>
+          <button type="submit" class="btn lg">Enviar solicitud →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- CASES -->
+    <section class="section">
+      <div class="inner">
+        <h2 class="section-h">Empresas que ya regalan con Nafter</h2>
+        <p class="section-sub">Casos reales de detalles corporativos a medida.</p>
+        <div class="cases-grid">
+          <div class="case-card">
+            <div class="logo-box">B</div>
+            <h4>BID · Banco Interamericano</h4>
+            <p>"Regalos de fin de año para 80 colaboradoras. Personalización con logo institucional y entrega coordinada en sede Lima."</p>
+            <div class="meta">80 cajas · diciembre 2025</div>
+          </div>
+          <div class="case-card">
+            <div class="logo-box">P</div>
+            <h4>PromPerú</h4>
+            <p>"Welcome kits para delegación internacional. Box en madera + flores + tarjeta institucional bilingüe."</p>
+            <div class="meta">35 kits · marzo 2026</div>
+          </div>
+          <div class="case-card">
+            <div class="logo-box">N</div>
+            <h4>Notaría Becerra</h4>
+            <p>"Reconocimiento anual al equipo. Joyeros grabados con nombre individual de cada colaboradora."</p>
+            <div class="meta">22 joyeros · julio 2025</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO EMPRESARIAL -->
+    <section id="catalogo" class="section" style="background: var(--cream);">
+      <div class="inner">
+        <h2 class="section-h">Catálogo empresarial</h2>
+        <p class="section-sub">Precios por unidad. Descuentos por volumen aplican desde 50 unidades.</p>
+        <div class="product-grid" id="b2b-products"></div>
+      </div>
+    </section>
+
+    <!-- PROCESO -->
+    <section class="section">
+      <div class="inner">
+        <h2 class="section-h">Cómo trabajamos</h2>
+        <p class="section-sub">Tu pedido corporativo en 4 pasos.</p>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 12px;">
+          <div style="text-align: center; padding: 20px;">
+            <div style="width: 60px; height: 60px; background: var(--gold); color: var(--brown-deep); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Playfair Display'; font-size: 24px; font-weight: 500; margin-bottom: 14px;">1</div>
+            <h4 style="font-family:'Playfair Display'; font-weight: 500; color: var(--brown); font-size: 17px; margin-bottom: 6px;">Cotización</h4>
+            <p style="font-size: 12.5px; color: var(--muted); line-height: 1.55;">Llenás el formulario o nos escribís. Respondemos en menos de 24h.</p>
+          </div>
+          <div style="text-align: center; padding: 20px;">
+            <div style="width: 60px; height: 60px; background: var(--gold); color: var(--brown-deep); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Playfair Display'; font-size: 24px; font-weight: 500; margin-bottom: 14px;">2</div>
+            <h4 style="font-family:'Playfair Display'; font-weight: 500; color: var(--brown); font-size: 17px; margin-bottom: 6px;">Propuesta</h4>
+            <p style="font-size: 12.5px; color: var(--muted); line-height: 1.55;">Te enviamos opciones con identidad de tu marca, presupuestos y muestras.</p>
+          </div>
+          <div style="text-align: center; padding: 20px;">
+            <div style="width: 60px; height: 60px; background: var(--gold); color: var(--brown-deep); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Playfair Display'; font-size: 24px; font-weight: 500; margin-bottom: 14px;">3</div>
+            <h4 style="font-family:'Playfair Display'; font-weight: 500; color: var(--brown); font-size: 17px; margin-bottom: 6px;">Producción</h4>
+            <p style="font-size: 12.5px; color: var(--muted); line-height: 1.55;">Producimos a medida: grabado, tarjetas, empaque y personalización.</p>
+          </div>
+          <div style="text-align: center; padding: 20px;">
+            <div style="width: 60px; height: 60px; background: var(--gold); color: var(--brown-deep); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Playfair Display'; font-size: 24px; font-weight: 500; margin-bottom: 14px;">4</div>
+            <h4 style="font-family:'Playfair Display'; font-weight: 500; color: var(--brown); font-size: 17px; margin-bottom: 6px;">Entrega</h4>
+            <p style="font-size: 12.5px; color: var(--muted); line-height: 1.55;">Coordinamos la entrega en oficina, evento o casa de cada colaboradora.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('corporativo');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+
+      // B2B catalog (subset)
+      const b2bSubset = window.NAFTER_PRODUCTS.filter(p => p.priceOld || p.personalizable).slice(0, 4);
+      const wrap = document.getElementById('b2b-products');
+      wrap.innerHTML = b2bSubset.map(p => {
+        const starsStr = '★'.repeat(p.stars) + '☆'.repeat(5 - p.stars);
+        return `
+          <a href="producto.html?id=${p.id}" class="pcard">
+            <div class="img ${p.img}">
+              <span class="badge brown">+50 uds</span>
+            </div>
+            <div class="body">
+              <div class="name">${p.name}</div>
+              <div class="muted" style="font-size: 11px; margin-bottom: 4px;">Personalizable con logo</div>
+              <div class="price-row"><span class="price">desde ${NafterApp.fmtPrice(Math.round(p.price * 0.7))}</span></div>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      // checkbox
+      document.getElementById('b2b-check').addEventListener('click', e => e.currentTarget.classList.toggle('checked'));
+
+      // form submit
+      document.getElementById('b2b-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inputs = e.currentTarget.querySelectorAll('[required]');
+        for (const i of inputs) {
+          if (!i.value.trim()) {
+            i.focus();
+            i.style.borderColor = 'var(--danger)';
+            i.addEventListener('input', () => { i.style.borderColor = ''; }, { once: true });
+            NafterApp.showToast('Completá los campos requeridos');
+            return;
+          }
+        }
+        const btn = e.currentTarget.querySelector('button[type=submit]');
+        btn.disabled = true;
+        btn.textContent = 'Enviando…';
+        setTimeout(() => {
+          NafterApp.showModal(`
+            <div class="check-big">✓</div>
+            <h2>Solicitud enviada</h2>
+            <p>Gracias. Te respondemos en menos de 24h hábiles con una propuesta personalizada.</p>
+            <div class="order-id">Te llegará una copia a tu email · Ref: <b>B2B-${Math.random().toString(36).slice(2,7).toUpperCase()}</b></div>
+            <button class="btn block" onclick="this.closest('.modal-overlay').remove()">Cerrar</button>
+          `);
+          btn.disabled = false;
+          btn.textContent = 'Enviar solicitud →';
+          e.currentTarget.reset();
+          document.getElementById('b2b-check').classList.remove('checked');
+        }, 900);
+      });
+    });
+  </script>
+  <style>
+    @media (max-width: 880px) {
+      .b2b-hero { padding: 48px 20px 80px; }
+      .b2b-hero h1 { font-size: 36px; }
+      .b2b-form-card { padding: 24px; margin-left: 16px; margin-right: 16px; }
+      .b2b-form-card h2 { font-size: 22px; }
+      .row2, .row3 { grid-template-columns: 1fr; }
+      .section [style*="grid-template-columns: repeat(4"] { grid-template-columns: 1fr 1fr !important; }
+    }
+  </style>
+</body>
+</html>

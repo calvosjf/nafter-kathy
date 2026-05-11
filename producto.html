@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Producto · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Inicio</a> · <a href="catalogo.html">Catálogo</a> · <b id="bc-name">Producto</b>
+      </div>
+
+      <div id="pdp-content"></div>
+
+      <!-- Tabs -->
+      <div class="pdp-tabs">
+        <div class="pdp-tab active" data-tab="desc">Descripción</div>
+        <div class="pdp-tab" data-tab="pers">Personalización</div>
+        <div class="pdp-tab" data-tab="ship">Envío y devolución</div>
+        <div class="pdp-tab" data-tab="rev">Reseñas (<span id="rev-count">0</span>)</div>
+      </div>
+      <div id="tab-content" style="max-width: 760px; color: var(--muted); line-height: 1.7; font-size: 13.5px;"></div>
+
+      <!-- Recommended -->
+      <section style="margin-top: 64px; padding-bottom: 48px;">
+        <h2 style="font-family:'Playfair Display'; font-weight: 500; color: var(--brown); font-size: 28px; margin-bottom: 22px;">Te puede gustar</h2>
+        <div class="product-grid" id="recommended"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+
+      const id = NafterApp.getQueryParam('id') || 'spring-romance';
+      const p = NafterApp.findProduct(id);
+      if (!p) {
+        document.getElementById('pdp-content').innerHTML =
+          '<div class="cart-empty"><div class="ico">🤔</div><h3>Producto no encontrado</h3><p>Volvé al catálogo y elegí otro detalle.</p><a class="btn outline" href="catalogo.html">Ver catálogo</a></div>';
+        return;
+      }
+
+      document.getElementById('bc-name').textContent = p.name;
+      document.title = p.name + ' · Nafter Perú';
+
+      const starsStr = '★'.repeat(p.stars) + '☆'.repeat(5 - p.stars);
+      const oldPrice = p.priceOld ? `<span class="pdp-price-old">${NafterApp.fmtPrice(p.priceOld)}</span>` : '';
+      const saving = p.priceOld ? `<div class="saving">Ahorrás ${NafterApp.fmtPrice(p.priceOld - p.price)} · ${Math.round((1 - p.price/p.priceOld) * 100)}% off · Stock disponible</div>` : '<div class="saving">Stock disponible · Envío inmediato</div>';
+      const badges = [];
+      if (p.badge) badges.push(`<span class="badge ${p.badge.style === 'brown' ? 'brown' : p.badge.style === 'cream' ? 'cream' : ''}">${p.badge.label}</span>`);
+      if (p.personalizable) badges.push('<span class="badge cream">Personalizable</span>');
+
+      document.getElementById('pdp-content').innerHTML = `
+        <div class="pdp-layout">
+          <div class="pdp-gallery">
+            <div class="thumbs">
+              <div class="pdp-thumb active"></div>
+              <div class="pdp-thumb alt"></div>
+              <div class="pdp-thumb alt2"></div>
+              <div class="pdp-thumb"></div>
+            </div>
+            <div class="pdp-main ${p.img}">
+              ${p.badge ? `<span class="badge" style="top: 20px; left: 20px;">${p.badge.label}</span>` : ''}
+              <button class="fav-btn ${NafterApp.isFav(p.id) ? 'active' : ''}" data-fav="${p.id}" style="top: 20px; right: 20px; width: 42px; height: 42px; font-size: 17px;">${NafterApp.isFav(p.id) ? '♥' : '♡'}</button>
+            </div>
+          </div>
+
+          <div class="pdp-info">
+            <div class="tag-row">${badges.join('')}</div>
+            <h1>${p.name}</h1>
+            <div class="sub">${p.sub}</div>
+            <div class="stars-row">
+              <div class="stars" style="font-size: 14px;">${starsStr}</div>
+              <div style="font-size: 13px; color: var(--brown); font-weight: 600;">${p.stars}.0</div>
+              <a class="muted" style="font-size: 12px; text-decoration: underline;" href="#reseñas">${p.reviews} reseñas</a>
+            </div>
+            <div class="price-row">
+              <span class="pdp-price">${NafterApp.fmtPrice(p.price)}</span>
+              ${oldPrice}
+            </div>
+            ${saving}
+
+            <div class="block">
+              <div class="block-title">Color de cinta</div>
+              <div class="ribbon-row" id="ribbons">
+                <div class="ribbon-sw active" data-ribbon="gold" style="background: var(--gold);"></div>
+                <div class="ribbon-sw" data-ribbon="blush" style="background: var(--blush);"></div>
+                <div class="ribbon-sw" data-ribbon="brown" style="background: var(--brown);"></div>
+                <div class="ribbon-sw" data-ribbon="rose" style="background: var(--rose);"></div>
+                <div class="ribbon-sw" data-ribbon="bronze" style="background: var(--bronze);"></div>
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">Tu mensaje en la tarjeta</div>
+              <div class="field-row">
+                <span>Hasta 120 caracteres · escrito a mano</span>
+                <span><span id="char-count">0</span> / 120</span>
+              </div>
+              <textarea class="textarea" id="custom-msg" maxlength="120" placeholder="Para vos, porque cada día sos mi razón de sonreír. ♡"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 14px; margin-bottom: 16px; align-items: center;">
+              <div class="qty">
+                <button class="qb" id="qty-minus">−</button>
+                <span class="q" id="qty-val">1</span>
+                <button class="qb" id="qty-plus">+</button>
+              </div>
+              <button class="btn lg" id="buy-now" style="flex: 1;">Comprar ahora · ${NafterApp.fmtPrice(p.price)}</button>
+            </div>
+            <button class="btn outline block" id="add-cart" style="margin-bottom: 22px;">Agregar al carrito</button>
+
+            <div class="pdp-meta">
+              <div class="pdp-meta-row"><span class="ico">🚚</span><span><b>Entrega Lima:</b> Hoy mismo si pedís antes de las 4pm</span></div>
+              <div class="pdp-meta-row"><span class="ico">🔒</span><span><b>Pago automatizado:</b> Yape · Plin · Visa · Mastercard · PagoEfectivo</span></div>
+              <div class="pdp-meta-row"><span class="ico">♡</span><span><b>Empaque premium</b> y tarjeta escrita a mano incluidos</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('rev-count').textContent = p.reviews;
+
+      // ribbon select
+      let selectedRibbon = 'gold';
+      document.getElementById('ribbons').addEventListener('click', (e) => {
+        const r = e.target.closest('[data-ribbon]');
+        if (!r) return;
+        document.querySelectorAll('#ribbons .ribbon-sw').forEach(el => el.classList.remove('active'));
+        r.classList.add('active');
+        selectedRibbon = r.dataset.ribbon;
+      });
+
+      // char count
+      const msg = document.getElementById('custom-msg');
+      const charCt = document.getElementById('char-count');
+      msg.addEventListener('input', () => { charCt.textContent = msg.value.length; });
+
+      // qty
+      let qty = 1;
+      const qtyVal = document.getElementById('qty-val');
+      const buyBtn = document.getElementById('buy-now');
+      function updateBuyLabel() { buyBtn.textContent = 'Comprar ahora · ' + NafterApp.fmtPrice(p.price * qty); }
+      document.getElementById('qty-plus').addEventListener('click', () => { qty++; qtyVal.textContent = qty; updateBuyLabel(); });
+      document.getElementById('qty-minus').addEventListener('click', () => { if (qty > 1) { qty--; qtyVal.textContent = qty; updateBuyLabel(); } });
+
+      // add to cart
+      document.getElementById('add-cart').addEventListener('click', () => {
+        NafterApp.addToCart(p.id, { ribbon: selectedRibbon, message: msg.value, qty });
+      });
+      buyBtn.addEventListener('click', () => {
+        NafterApp.addToCart(p.id, { ribbon: selectedRibbon, message: msg.value, qty });
+        setTimeout(() => { window.location.href = 'checkout.html'; }, 400);
+      });
+
+      // fav button
+      NafterApp.bindFavButtons(document.getElementById('pdp-content'));
+
+      // tabs
+      const tabContents = {
+        desc: `<p>${p.desc}</p><p style="margin-top: 12px;">Cada Nafter incluye empaque premium, tarjeta personalizada escrita a mano y envío coordinado. La cinta se elige al momento de la compra y se ajusta al color o tono que prefieras.</p>`,
+        pers: `<p><b style="color: var(--brown);">Tu detalle, único.</b> Podés personalizar:</p><ul style="margin: 14px 0 0 20px; line-height: 1.8;"><li>El color de cinta entre 5 opciones</li><li>Tu mensaje en la tarjeta (hasta 120 caracteres) escrito a mano por nuestro equipo</li>${p.personalizable ? '<li>Grabado en la caja o joyero con nombres o fechas (consultá disponibilidad)</li>' : ''}<li>Envoltorio premium en papel craft o satinado</li></ul>`,
+        ship: `<p><b style="color: var(--brown);">Envío Lima Metropolitana:</b> Mismo día si pedís antes de las 4pm. S/ 12. Envío gratis sobre S/ 400.</p><p style="margin-top: 12px;"><b style="color: var(--brown);">Provincias:</b> 24–72h vía Olva Courier. Tarifa según ciudad.</p><p style="margin-top: 12px;"><b style="color: var(--brown);">Devoluciones:</b> 7 días hábiles. El producto debe estar sin uso. Personalizados (mensaje grabado, tarjeta escrita) no son devolvibles.</p>`,
+        rev: `<div style="display: flex; gap: 12px; align-items: center; margin-bottom: 18px;"><div style="font-family:'Playfair Display'; font-size: 56px; font-weight: 500; color: var(--brown);">${p.stars}.0</div><div><div class="stars" style="font-size: 16px;">${starsStr}</div><div style="font-size: 12px; color: var(--muted);">${p.reviews} reseñas verificadas</div></div></div><div style="background: var(--cream); padding: 16px; border-radius: 8px;"><div style="font-weight: 600; color: var(--brown); margin-bottom: 4px;">Andrea M. — ★★★★★</div><div style="font-size: 13px; color: var(--muted);">"Le encantó. Mi novio se sorprendió con el detalle de la cinta dorada y la tarjeta escrita a mano. La caja llegó perfecta."</div></div>`
+      };
+      function setTab(key) {
+        document.querySelectorAll('.pdp-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === key));
+        document.getElementById('tab-content').innerHTML = tabContents[key];
+      }
+      setTab('desc');
+      document.querySelectorAll('.pdp-tab').forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
+
+      // Recommended (other 4 products)
+      const others = window.NAFTER_PRODUCTS.filter(o => o.id !== p.id).slice(0, 4);
+      const rec = document.getElementById('recommended');
+      rec.innerHTML = others.map(NafterApp.renderProductCard).join('');
+      NafterApp.bindFavButtons(rec);
+    });
+  </script>
+</body>
+</html>

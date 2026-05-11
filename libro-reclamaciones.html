@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Libro de Reclamaciones · Nafter Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-hero" style="background: linear-gradient(135deg, var(--cream) 0%, var(--ivory) 100%);">
+      <div class="inner">
+        <div class="eyebrow">📓 Conforme a INDECOPI · D.S. 011-2011-PCM</div>
+        <h1>Libro de Reclamaciones</h1>
+        <p>Si tu compra no salió como esperabas, podés presentar un reclamo o queja formal. Te respondemos en máximo 30 días hábiles, conforme a ley.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Inicio</a> · <a href="atencion.html">Atención</a> · <b>Libro de Reclamaciones</b>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; padding: 32px 0 64px;" id="lr-grid">
+
+        <div class="ck-form" style="background: var(--ivory); border: 1px solid var(--line); border-radius: 12px; padding: 40px;">
+          <div style="background: var(--cream); border-left: 3px solid var(--gold); padding: 16px 18px; border-radius: 4px; margin-bottom: 24px; font-size: 12.5px; line-height: 1.6; color: var(--brown);">
+            <b>Identificación del proveedor:</b><br>
+            Nafter Perú S.A.C. · RUC 20XXXXXXXXX<br>
+            Av. Pardo 1234, Miraflores, Lima 15074<br>
+            📧 reclamos@nafter.pe · 📱 +51 999 999 999
+          </div>
+
+          <h2 style="font-family:'Playfair Display'; font-weight: 500; font-size: 26px; color: var(--brown); margin-bottom: 14px;">Hoja de reclamación · Nº <span id="lr-number">[auto-generado]</span></h2>
+
+          <form id="lr-form" novalidate>
+            <!-- Tipo -->
+            <div class="ck-step">
+              <h3><span class="num">1</span>Tipo de hoja</h3>
+              <div class="toggle" id="lr-tipo" style="max-width: 480px;">
+                <button type="button" class="opt active" data-tipo="reclamo">Reclamo</button>
+                <button type="button" class="opt" data-tipo="queja">Queja</button>
+              </div>
+              <p style="font-size: 11.5px; color: var(--muted); line-height: 1.55;" id="lr-tipo-desc">
+                <b style="color: var(--brown);">Reclamo:</b> disconformidad relacionada con productos o servicios. Nos obliga a responder en 30 días hábiles.
+              </p>
+            </div>
+
+            <!-- Datos del consumidor -->
+            <div class="ck-step">
+              <h3><span class="num">2</span>Tus datos</h3>
+              <div class="row2">
+                <input class="input" placeholder="Nombre completo" id="lr-nombre" required />
+                <select class="input" id="lr-tipodoc">
+                  <option value="DNI">DNI</option>
+                  <option value="CE">Carnet de extranjería</option>
+                  <option value="PASS">Pasaporte</option>
+                  <option value="RUC">RUC</option>
+                </select>
+              </div>
+              <div class="spacer-sm"></div>
+              <div class="row2">
+                <input class="input" placeholder="Nº de documento" id="lr-doc" required />
+                <input class="input" placeholder="Celular" id="lr-tel" required />
+              </div>
+              <div class="spacer-sm"></div>
+              <input class="input" placeholder="Email" type="email" id="lr-email" required />
+              <div class="spacer-sm"></div>
+              <input class="input" placeholder="Dirección" id="lr-dir" />
+              <div class="spacer-sm"></div>
+              <div class="row2">
+                <input class="input" placeholder="¿Sos menor de edad?" value="No" readonly style="background: var(--cream);" />
+                <input class="input" placeholder="Distrito" />
+              </div>
+            </div>
+
+            <!-- Producto / servicio -->
+            <div class="ck-step">
+              <h3><span class="num">3</span>Identificación de la compra</h3>
+              <select class="input" id="lr-bien">
+                <option value="producto">Producto</option>
+                <option value="servicio">Servicio</option>
+              </select>
+              <div class="spacer-sm"></div>
+              <input class="input" placeholder="Nº de orden / boleta (si aplica)" id="lr-orden" />
+              <div class="spacer-sm"></div>
+              <input class="input" placeholder="Descripción breve del producto/servicio" id="lr-desc-prod" required />
+              <div class="spacer-sm"></div>
+              <input class="input" placeholder="Monto reclamado (S/)" type="number" id="lr-monto" />
+            </div>
+
+            <!-- Detalle del reclamo -->
+            <div class="ck-step">
+              <h3><span class="num">4</span>Detalle del <span id="lr-tipo-label">reclamo</span></h3>
+              <textarea class="textarea" id="lr-detalle" placeholder="Contanos qué pasó. Sé lo más específica posible: cuándo ocurrió, qué esperabas, qué pasó realmente." style="min-height: 140px;" required></textarea>
+              <div class="spacer-sm"></div>
+              <textarea class="textarea" id="lr-pedido" placeholder="¿Qué esperás como solución? (cambio, devolución, compensación, etc.)" style="min-height: 80px;"></textarea>
+            </div>
+
+            <!-- Aceptación -->
+            <div class="ck-step">
+              <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                <span class="checkbox" id="lr-acepto" style="margin-top: 2px;"></span>
+                <span style="font-size: 12.5px; color: var(--muted); line-height: 1.6;">
+                  Declaro que los datos consignados son veraces y autorizo el tratamiento conforme a la <a href="privacidad.html" style="color: var(--bronze); text-decoration: underline;">Política de privacidad</a>. Acepto recibir la respuesta al email registrado dentro de los 30 días hábiles desde la presente.
+                </span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn block lg" style="margin-top: 18px;">Presentar reclamación →</button>
+            <p style="text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.5;">
+              Recibirás una copia de la hoja al email registrado y un número de registro inmediato.
+            </p>
+          </form>
+        </div>
+
+        <aside>
+          <div class="alert info" style="margin-bottom: 16px;">
+            <div class="alert-ico">ℹ</div>
+            <div class="alert-body">
+              <div class="alert-t">¿Reclamo o queja?</div>
+              <b>Reclamo:</b> insatisfacción con el producto o servicio. Genera obligación de respuesta.<br><br>
+              <b>Queja:</b> malestar sobre atención al cliente o aspectos no relacionados al bien. No genera obligación legal de respuesta, pero la atendemos.
+            </div>
+          </div>
+
+          <div class="help-card">
+            <h4>Plazos legales</h4>
+            <ul style="list-style: none; font-size: 13px; line-height: 1.85; color: var(--brown);">
+              <li>📩 <b>Confirmación:</b> Inmediata, al presentar</li>
+              <li>📞 <b>Primer contacto:</b> En 24h hábiles</li>
+              <li>✉ <b>Respuesta final:</b> Hasta 30 días hábiles</li>
+            </ul>
+          </div>
+
+          <div class="help-card" style="background: #FAE4E0; border-color: #DFA89F;">
+            <h4 style="color: #6B2A22;">¿No estás conforme con la respuesta?</h4>
+            <p style="color: #6B2A22;">Podés acudir a INDECOPI sin que esto afecte tus otros derechos.</p>
+            <ul style="list-style: none; font-size: 12px; line-height: 1.7; color: #6B2A22;">
+              <li>🌐 reclamosvirtual.indecopi.gob.pe</li>
+              <li>📱 0800-4-4040</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/products.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      NafterApp.renderHeader('');
+      NafterApp.renderFooter();
+      NafterApp.updateCartBadge();
+
+      // Generate registration number
+      const today = new Date();
+      const yymm = today.getFullYear().toString().slice(-2) + String(today.getMonth() + 1).padStart(2, '0');
+      const rand = String(Math.floor(Math.random() * 9999)).padStart(4, '0');
+      const regNumber = `LR-${yymm}-${rand}`;
+      document.getElementById('lr-number').textContent = regNumber;
+
+      // Tipo toggle
+      let tipo = 'reclamo';
+      const tipoLabels = {
+        reclamo: '<b style="color: var(--brown);">Reclamo:</b> disconformidad relacionada con productos o servicios. Nos obliga a responder en 30 días hábiles.',
+        queja: '<b style="color: var(--brown);">Queja:</b> malestar sobre la atención al cliente o aspectos no relacionados al producto. Atendemos siempre, sin obligación legal de respuesta.',
+      };
+      document.getElementById('lr-tipo').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-tipo]');
+        if (!b) return;
+        document.querySelectorAll('#lr-tipo .opt').forEach(o => o.classList.remove('active'));
+        b.classList.add('active');
+        tipo = b.dataset.tipo;
+        document.getElementById('lr-tipo-desc').innerHTML = tipoLabels[tipo];
+        document.getElementById('lr-tipo-label').textContent = tipo;
+        document.getElementById('lr-detalle').placeholder = tipo === 'queja'
+          ? 'Contanos qué pasó con la atención que recibiste. Lo tomamos en cuenta para mejorar.'
+          : 'Contanos qué pasó. Sé lo más específica posible: cuándo ocurrió, qué esperabas, qué pasó realmente.';
+      });
+
+      // Checkbox
+      const checkBox = document.getElementById('lr-acepto');
+      let accepted = false;
+      checkBox.addEventListener('click', () => {
+        accepted = !accepted;
+        checkBox.classList.toggle('checked', accepted);
+      });
+
+      // Submit
+      document.getElementById('lr-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const required = ['lr-nombre', 'lr-doc', 'lr-tel', 'lr-email', 'lr-desc-prod', 'lr-detalle'];
+        for (const id of required) {
+          const f = document.getElementById(id);
+          if (!f.value.trim()) {
+            f.focus();
+            f.style.borderColor = 'var(--danger)';
+            f.addEventListener('input', () => { f.style.borderColor = ''; }, { once: true });
+            NafterApp.showToast('Completá los campos requeridos');
+            return;
+          }
+        }
+        if (!accepted) {
+          NafterApp.showToast('Debés aceptar el tratamiento de datos');
+          checkBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const btn = e.currentTarget.querySelector('button[type=submit]');
+        btn.disabled = true;
+        btn.textContent = 'Registrando…';
+
+        setTimeout(() => {
+          NafterApp.showModal(`
+            <div class="check-big">✓</div>
+            <h2>Hoja de Reclamación presentada</h2>
+            <p>Recibimos tu ${tipo}. Te enviamos una copia al email registrado y la respuesta llegará en máximo 30 días hábiles.</p>
+            <div class="order-id" style="text-align: left;">
+              <div style="font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px;">Número de registro</div>
+              <div style="font-family: 'Playfair Display'; font-size: 22px; color: var(--brown); font-weight: 500; letter-spacing: 0.1em;">${regNumber}</div>
+              <div style="font-size: 11px; color: var(--muted); margin-top: 8px;">${new Date().toLocaleString('es-PE')}</div>
+            </div>
+            <p style="font-size: 12px; color: var(--muted); margin-top: -12px; margin-bottom: 20px;">
+              Si en 30 días hábiles no recibís respuesta, podés acudir a INDECOPI.
+            </p>
+            <button class="btn block" onclick="this.closest('.modal-overlay').remove(); window.location.href = 'index.html';">Volver al inicio</button>
+          `);
+          e.currentTarget.reset();
+          checkBox.classList.remove('checked');
+          accepted = false;
+        }, 1200);
+      });
+    });
+  </script>
+  <style>
+    @media (max-width: 880px) { #lr-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</body>
+</html>
